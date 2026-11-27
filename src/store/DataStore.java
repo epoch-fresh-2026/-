@@ -4,6 +4,7 @@ import model.Course;
 import model.Student;
 import model.Weekday;
 import java.io.IOException;
+import java.math.BigDecimal;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.AtomicMoveNotSupportedException;
 import java.nio.file.Files;
@@ -119,11 +120,18 @@ import java.util.Set;public class DataStore {
 
     private static int creditsToTenths(String text) {
         try {
-            return (int) Math.round(Double.parseDouble(text) * 10);
+            // 用 BigDecimal 精确换算，避免 Double 解析后再四舍五入把 4.04 当成 4.0 之类的问题
+            int tenths = new BigDecimal(text).movePointRight(1).intValueExact();
+            if (tenths < 10 || tenths > 40 || tenths % 5 != 0) {
+                throw new IllegalArgumentException("学分必须在 1.0-4.0 之间且以 0.5 为步进：" + text);
+            }
+            return tenths;
         } catch (NumberFormatException e) {
             throw new IllegalArgumentException("学分不是合法数字：" + text);
+        } catch (ArithmeticException e) {
+            throw new IllegalArgumentException("学分精度超过 0.1，无法精确解析：" + text);
         }
-    }//将传入的字符串的数据转换为十分制学分
+    }//将传入的字符串的数据转换为十分制学分，非法数据直接拒绝而不是四舍五入
 
     private StudentRoster loadStudents(List<String> warnings) throws IOException {
         StudentRoster roster = StudentRoster.preset();

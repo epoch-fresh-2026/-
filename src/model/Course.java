@@ -15,10 +15,13 @@ public class Course {
         }//传入的名字不能为空
         if (creditTenths < 10 || creditTenths > 40) {
             throw new IllegalArgumentException("学分必须在 1.0-4.0 之间：" + creditTenths / 10.0);
-        }//学分的限制
-        if (capacity <= 0) {
-            throw new IllegalArgumentException("课程容量必须为正数：" + capacity);
-        }
+        }//学分的范围限制
+        if (creditTenths % 5 != 0) {
+            throw new IllegalArgumentException("学分必须以 0.5 为步进：" + creditTenths / 10.0);
+        }//学分只能是 1.0、1.5、……、4.0，用十分制表示时必须是 5 的倍数
+        if (capacity < 30 || capacity > 60) {
+            throw new IllegalArgumentException("课程容量必须在 30-60 之间：" + capacity);
+        }//容量的范围限制
         if (enrolled < 0 || enrolled > capacity) {
             throw new IllegalArgumentException("已选人数 " + enrolled + " 超出 0-" + capacity + " 的合法范围");
         }

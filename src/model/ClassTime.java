@@ -76,6 +76,12 @@ public class ClassTime {
 
     }
 
+    /** 返回符合业务要求的上课时间格式，例如“周一第3-4节”。 */
+    @Override
+    public String toString() {
+        return day.label() + "第" + startPeriod + "-" + endPeriod + "节";
+    }
+
     @Override
     public boolean equals(Object o) {
         if (o == null || getClass() != o.getClass()) return false;
